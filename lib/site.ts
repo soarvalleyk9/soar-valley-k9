@@ -21,7 +21,7 @@ export const SITE = {
   parking:
     "There is adequate space outside the gate to park while you open it, and you can then drive into the field on hard standing and lock the gate behind you.",
   revolutUrl:
-    "https://checkout.revolut.com/pay/cd5da613-5bdf-49d1-927b-5eb1389e3e30",
+    "https://checkout.revolut.com/pay/902d1306-2ab5-48bb-a07f-21d56c18f28f",
   termsVersion: "2026-10-30",
   termsUpdatedLabel: "30 October 2026",
   mapsUrl:
