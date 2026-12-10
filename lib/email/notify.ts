@@ -15,6 +15,7 @@ import {
   ownerNewBookingEmail,
   ownerPaymentClaimedEmail,
   ownerReminderEmail,
+  ownerVaccinationUploadedEmail,
   paymentRequestEmail,
   preSlotReminderEmail,
   vaccinationExpiryEmail,
@@ -203,6 +204,24 @@ export async function notifyCancellation(
     template: "owner_cancellation",
     bookingId: booking.id,
   });
+}
+
+export async function notifyVaccinationUploaded(
+  profile: Pick<ProfileRow, "first_name" | "surname" | "email">,
+  fileName: string,
+  uploadedAt: Date = new Date(),
+) {
+  const name = customerName(profile);
+  const email = ownerVaccinationUploadedEmail({
+    customerName: name,
+    email: profile.email,
+    fileName,
+    uploadedAt,
+  });
+  await Promise.all([
+    sendEmail({ ...email, to: ownerEmail(), template: "owner_vaccination_uploaded" }),
+    pushOwners("Vaccination to check", name, "/admin/vaccinations"),
+  ]);
 }
 
 export async function notifyVaccinationVerified(profile: ProfileRow) {

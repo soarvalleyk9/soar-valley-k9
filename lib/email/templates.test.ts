@@ -6,6 +6,7 @@ import {
   confirmationEmail,
   ownerNewBookingEmail,
   ownerPaymentClaimedEmail,
+  ownerVaccinationUploadedEmail,
   paymentRequestEmail,
   preSlotReminderEmail,
 } from "./templates";
@@ -130,5 +131,25 @@ describe("owner alerts", () => {
     expect(created.text).toContain("Ada Lovelace");
     expect(claimed.subject).toContain("Customer says paid");
     expect(claimed.text.toLowerCase()).toContain("authorise");
+  });
+
+  it("points the owner at admin vaccinations and does not link the private file", () => {
+    const email = ownerVaccinationUploadedEmail({
+      customerName: "Ada Lovelace",
+      email: "ada@example.com",
+      fileName: "vax-card.pdf",
+      uploadedAt: new Date("2026-11-10T09:30:00.000Z"),
+      site: "https://www.securepaddocksuk.co.uk",
+    });
+    const blob = `${email.subject}\n${email.html}\n${email.text}`;
+    expect(email.subject).toBe("Vaccination record to check: Ada Lovelace");
+    expect(email.html).toContain("Soar Valley K9");
+    expect(blob).toContain("https://www.securepaddocksuk.co.uk/admin/vaccinations");
+    expect(email.html).toContain('href="https://www.securepaddocksuk.co.uk/admin/vaccinations"');
+    expect(email.text).toContain("https://www.securepaddocksuk.co.uk/admin/vaccinations");
+    expect(blob).toContain("ada@example.com");
+    expect(blob).toContain("vax-card.pdf");
+    expect(blob).toContain("10 Nov 2026, 09:30");
+    expect(blob).not.toMatch(/vaccination-records|\/storage\/|supabase\.co|createSignedUrl|token=/i);
   });
 });
