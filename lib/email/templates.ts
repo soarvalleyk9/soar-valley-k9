@@ -217,6 +217,34 @@ export function ownerNeedsReviewEmail(input: { visit: Visit; adminPath: string; 
   };
 }
 
+export function ownerVaccinationUploadedEmail(input: {
+  customerName: string;
+  email: string;
+  fileName: string;
+  uploadedAt: Date | string;
+  site?: string;
+}): Email {
+  const base = input.site ?? siteUrl();
+  const url = `${base}/admin/vaccinations`;
+  const when = formatWhen(input.uploadedAt);
+  const shell = emailShell({
+    heading: "Soar Valley K9",
+    intro: `${input.customerName} uploaded a vaccination record to check.`,
+    site: base,
+    bodyHtml: `${lines([
+      ["Customer", input.customerName],
+      ["Email", input.email],
+      ["File", input.fileName],
+      ["Uploaded", when],
+    ])}${button(url, "Check vaccinations")}`,
+  });
+  return {
+    subject: `Vaccination record to check: ${input.customerName}`,
+    html: shell.html,
+    text: `Soar Valley K9\n\n${input.customerName} uploaded a vaccination record to check.\nCustomer: ${input.customerName}\nEmail: ${input.email}\nFile: ${input.fileName}\nUploaded: ${when}\n${url}${shell.textFooter}`,
+  };
+}
+
 function gateBlock(gateCode: string): { html: string; text: string } {
   if (isPlaceholderGateCode(gateCode)) {
     return {

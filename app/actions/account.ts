@@ -1,6 +1,7 @@
 "use server";
 
 import { getSession } from "@/lib/auth";
+import { notifyVaccinationUploaded } from "@/lib/email/notify";
 import { tryServiceClient, isBookingLive } from "@/lib/supabase/admin";
 
 export async function registerVaccinationAction(formData: FormData): Promise<{ error?: string }> {
@@ -30,6 +31,11 @@ export async function registerVaccinationAction(formData: FormData): Promise<{ e
   if (error) return { error: "We saved the photo but couldn't record it. Please try again." };
   if (session.profile.vaccination_status !== "verified") {
     await service.from("profiles").update({ vaccination_status: "pending", vaccination_reject_reason: null }).eq("id", session.userId);
+  }
+  try {
+    await notifyVaccinationUploaded(session.profile, fileName);
+  } catch (err) {
+    console.error(err);
   }
   return {};
 }
