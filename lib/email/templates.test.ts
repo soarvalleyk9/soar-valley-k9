@@ -46,6 +46,47 @@ describe("payment emails", () => {
     expect(blob.toLowerCase()).not.toContain("payee");
   });
 
+  it("adds the same-day contact notice when the visit starts today in London", () => {
+    const startsAt = new Date();
+    const email = paymentRequestEmail({
+      visit: {
+        ...visit,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + 60 * 60 * 1000),
+      },
+      revolutUrl: "https://checkout.revolut.com/pay/example",
+      payPath: "/pay/SVACDE23",
+      site: "https://www.securepaddocksuk.co.uk",
+    });
+    const notice =
+      "Booking for today? Same-day bookings may need you to contact us so we can confirm your slot and that your payment has been received. Call or text 07921 136975.";
+    expect(email.text).toContain(notice);
+    expect(email.html).toContain("Booking for today?");
+    expect(email.html).toContain(
+      "Same-day bookings may need you to contact us so we can confirm your slot and that your payment has been received.",
+    );
+    expect(email.html).toContain('href="tel:07921136975"');
+    expect(email.html).toContain("07921 136975");
+    expect(`${email.html}\n${email.text}`.toLowerCase()).not.toContain("gate");
+  });
+
+  it("omits the same-day notice when the visit is on another London day", () => {
+    const startsAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+    const email = paymentRequestEmail({
+      visit: {
+        ...visit,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + 60 * 60 * 1000),
+      },
+      revolutUrl: "https://checkout.revolut.com/pay/example",
+      payPath: "/pay/SVACDE23",
+      site: "https://www.securepaddocksuk.co.uk",
+    });
+    expect(email.html).not.toContain("Same-day bookings may need you to contact us");
+    expect(email.text).not.toContain("Booking for today?");
+    expect(email.html).not.toContain("tel:07921136975");
+  });
+
   it("keeps the balance email free of the gate code", () => {
     const email = balanceDueEmail({
       visit,

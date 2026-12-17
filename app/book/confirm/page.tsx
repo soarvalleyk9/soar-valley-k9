@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createBookingAction } from "@/app/actions/booking";
 import { PriceList } from "@/components/price-list";
+import { SameDayNotice } from "@/components/SameDayNotice";
 import { SubmitButton } from "@/components/submit-button";
 import { Flash, OpeningSoon } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { applyCredit, quotePrice } from "@/lib/domain/pricing";
-import { formatGbp, formatSlot } from "@/lib/format";
+import { formatGbp, formatSlot, londonTodayISO } from "@/lib/format";
 import { loadPublicSettings, toPriceList } from "@/lib/settings";
 import { isBookingLive, tryServiceClient } from "@/lib/supabase/admin";
 
@@ -45,6 +46,7 @@ export default async function ConfirmPage({
       <h1>Confirm this visit</h1>
       <Flash error={params.error} />
       <p className="text-xl font-semibold text-heading">{formatSlot(starts, new Date(starts.getTime() + duration * 60 * 1000))}</p>
+      {londonTodayISO(starts) === londonTodayISO() ? <SameDayNotice className="muted" /> : null}
       <p>
         {dogs} {dogs === 1 ? "dog" : "dogs"} · {duration} minutes
       </p>
