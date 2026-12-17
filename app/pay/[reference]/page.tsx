@@ -3,10 +3,11 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { claimPaymentAction } from "@/app/actions/booking";
 import { PriceList } from "@/components/price-list";
+import { SameDayNotice } from "@/components/SameDayNotice";
 import { SubmitButton } from "@/components/submit-button";
 import { Flash, OpeningSoon } from "@/components/ui";
 import { getSession } from "@/lib/auth";
-import { formatGbp, formatSlot, formatWhen } from "@/lib/format";
+import { formatGbp, formatSlot, formatWhen, londonTodayISO } from "@/lib/format";
 import { loadPublicSettings } from "@/lib/settings";
 import { STATUS_LABEL } from "@/lib/site";
 import { isBookingLive } from "@/lib/supabase/admin";
@@ -46,6 +47,7 @@ export default async function PayPage({
       <Flash error={query.error} ok={query.ok} />
       {query.new ? <p>The time is held. Please pay, then tell us you’ve paid.</p> : null}
       <p className="text-xl font-semibold">{formatSlot(booking.starts_at, booking.ends_at)}</p>
+      {londonTodayISO(new Date(booking.starts_at)) === londonTodayISO() ? <SameDayNotice className="muted" /> : null}
       <p>
         {booking.dog_count} dogs · {booking.duration_minutes} minutes
       </p>

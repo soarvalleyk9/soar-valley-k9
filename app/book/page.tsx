@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { addLondonDays, generateSlots, zonedDateTime } from "@/lib/domain/slots";
 import { PriceList } from "@/components/price-list";
+import { SameDayNotice } from "@/components/SameDayNotice";
 import { formatTime, londonTodayISO } from "@/lib/format";
 import { loadPublicSettings } from "@/lib/settings";
 import { ACTIVE_BOOKING_STATUSES } from "@/lib/site";
@@ -123,6 +124,7 @@ export default async function BookPage({
         <section className="stack">
           <h2 className="text-xl">Free times</h2>
           {!settings.short_notice_enabled ? <p className="muted">Bookings that start within the next hour are turned off.</p> : null}
+          {safeDate === today ? <SameDayNotice /> : null}
           {session.profile.vaccination_status !== "verified" ? (
             <p className="card">
               You can look at times now. To book, upload vaccination records on your{" "}

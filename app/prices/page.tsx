@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PriceList } from "@/components/price-list";
+import { SameDayNotice } from "@/components/SameDayNotice";
 import { formatHours } from "@/lib/format";
 import { loadPublicSettings } from "@/lib/settings";
 import { SITE } from "@/lib/site";
@@ -31,6 +32,7 @@ export default async function PricesPage() {
       </section>
       <section className="card stack">
         <h2>Paying and cancelling</h2>
+        <SameDayNotice variant="general" className="muted" />
         <ul className="grid list-disc gap-2 pl-5">
           <li>Pay in advance by Revolut. Put your booking reference in the payment note. Cash is only by prior arrangement.</li>
           <li>The gate code is emailed after we confirm the payment. It is not on the payment email.</li>

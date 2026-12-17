@@ -1,4 +1,5 @@
-import { formatGbp, formatSlot, formatWhen } from "../format";
+import { formatGbp, formatSlot, formatWhen, londonTodayISO } from "../format";
+import { sameDayNoticeEmailHtml, sameDayNoticeText } from "../same-day-notice";
 import { isPlaceholderGateCode } from "../domain/codes";
 import { DEFAULT_PRICES, priceTierLines, type PriceList } from "../domain/pricing";
 import { SITE, siteUrl } from "../site";
@@ -37,6 +38,11 @@ function ratesText(prices: PriceList = DEFAULT_PRICES): string {
   return ["Prices:", ...priceTierLines(prices).map((line) => `- ${line}`)].join("\n");
 }
 
+function visitStartsToday(startsAt: Date | string): boolean {
+  const date = typeof startsAt === "string" ? new Date(startsAt) : startsAt;
+  return londonTodayISO(date) === londonTodayISO();
+}
+
 export function paymentRequestEmail(input: {
   visit: Visit;
   revolutUrl: string;
@@ -67,11 +73,12 @@ export function paymentRequestEmail(input: {
       : `${lines([["To pay", formatGbp(0)], ["Reference", input.visit.reference]])}
         <p style="margin:0;font-size:16px;line-height:1.5;">No bank payment is needed. Open your booking page if you still need to tell us it is ready to confirm: <a href="${esc(payUrl)}" style="color:#2F5D7B;">${esc(payUrl)}</a></p>`;
 
+  const sameDay = visitStartsToday(input.visit.startsAt);
   const shell = emailShell({
     heading,
     intro,
     site: base,
-    bodyHtml: `${ratesHtml(input.prices)}${lines(visitRows(input.visit))}${paymentBlock}`,
+    bodyHtml: `${ratesHtml(input.prices)}${lines(visitRows(input.visit))}${paymentBlock}${sameDay ? sameDayNoticeEmailHtml() : ""}`,
   });
   const text = [
     heading,
@@ -87,6 +94,7 @@ export function paymentRequestEmail(input: {
     due > 0 ? `Pay with Revolut: ${input.revolutUrl}` : "No bank payment is needed.",
     due > 0 ? `Put ${input.visit.reference} in the Revolut note.` : "",
     `Your page: ${payUrl}`,
+    sameDay ? sameDayNoticeText("today") : "",
     shell.textFooter,
   ]
     .filter(Boolean)

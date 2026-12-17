@@ -1,3 +1,5 @@
+import { SAME_DAY_NOTICE_GENERAL } from "@/lib/same-day-notice";
+
 export const termsSections: Array<{ title?: string; paragraphs: string[] }> = [
   {
     paragraphs: [
@@ -59,6 +61,7 @@ export const termsSections: Array<{ title?: string; paragraphs: string[] }> = [
       "Clients are required to pay for the booking in advance using the online system.",
       "Cash payments can be made via prior arrangement only with SVK9.",
       "Any bookings made where payment is not received will be cancelled.",
+      SAME_DAY_NOTICE_GENERAL,
     ],
   },
   {
