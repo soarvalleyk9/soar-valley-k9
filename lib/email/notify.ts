@@ -49,7 +49,11 @@ async function qrAttachment(code: string) {
   return [{ filename: "check-in-code.png", content, inlineContentId: "checkin-qr" }];
 }
 
-export async function notifyBookingCreated(booking: BookingRow, profile: ProfileRow) {
+export async function notifyBookingCreated(
+  booking: BookingRow,
+  profile: ProfileRow,
+  options?: { notifyOwner?: boolean },
+) {
   const settings = await loadPublicSettings();
   const visit = toVisit(booking, profile);
   const prices = toPriceList(settings);
@@ -59,22 +63,27 @@ export async function notifyBookingCreated(booking: BookingRow, profile: Profile
     payPath: `/pay/${booking.reference}`,
     prices,
   });
-  const owner = ownerNewBookingEmail({
-    visit,
-    mobile: profile.mobile,
-    email: profile.email,
-    adminPath: `/admin/bookings/${booking.reference}`,
-    prices,
-  });
-  await Promise.all([
+  const jobs: Array<Promise<unknown>> = [
     sendEmail({ ...customer, to: profile.email, template: "payment_request", bookingId: booking.id }),
-    sendEmail({ ...owner, to: ownerEmail(), template: "owner_new_booking", bookingId: booking.id }),
-    pushOwners(
-      "New booking",
-      `${visit.customerName} · ${visit.reference}`,
-      `/admin/bookings/${booking.reference}`,
-    ),
-  ]);
+  ];
+  if (options?.notifyOwner !== false) {
+    const owner = ownerNewBookingEmail({
+      visit,
+      mobile: profile.mobile,
+      email: profile.email,
+      adminPath: `/admin/bookings/${booking.reference}`,
+      prices,
+    });
+    jobs.push(
+      sendEmail({ ...owner, to: ownerEmail(), template: "owner_new_booking", bookingId: booking.id }),
+      pushOwners(
+        "New booking",
+        `${visit.customerName} · ${visit.reference}`,
+        `/admin/bookings/${booking.reference}`,
+      ),
+    );
+  }
+  await Promise.all(jobs);
 }
 
 export async function notifyPaymentClaimed(booking: BookingRow, profile: ProfileRow) {
