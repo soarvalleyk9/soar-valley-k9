@@ -6,8 +6,10 @@ import {
   ADMIN_BOOKING_PATH,
   adminBookingHref,
   authoriseFailedMessage,
+  canConfirmWithCredit,
   createdAuthorisedMessage,
   createdHoldMessage,
+  creditDoesNotCoverMessage,
   isCustomerId,
   ownerBookingBlockReason,
   parseDuration,
@@ -202,6 +204,12 @@ export async function createAdminBookingAction(formData: FormData) {
     fail(publicDbError(error));
   }
   const booking = data as BookingRow;
+
+  if (!canConfirmWithCredit(outcome, booking.amount_due_pence)) {
+    redirect(
+      `/admin/bookings/${booking.reference}?error=` + encodeURIComponent(creditDoesNotCoverMessage()),
+    );
+  }
 
   if (!shouldAuthoriseNow(outcome)) {
     try {

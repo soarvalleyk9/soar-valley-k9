@@ -50,6 +50,12 @@ export function shouldAuthoriseNow(outcome: AdminBookingOutcome): boolean {
   return outcome !== "hold";
 }
 
+/** Credit confirmation is only allowed when nothing is left to pay. */
+export function canConfirmWithCredit(outcome: AdminBookingOutcome, amountDuePence: number): boolean {
+  if (outcome !== "confirm_credit") return true;
+  return amountDuePence <= 0;
+}
+
 export function adminBookingHref(params: AdminBookingQuery): string {
   const search = new URLSearchParams();
   if (params.customer) search.set("customer", params.customer);
@@ -125,4 +131,12 @@ export function createdAuthorisedMessage(): string {
 
 export function authoriseFailedMessage(detail: string): string {
   return `The slot is held, but confirming failed. ${detail} You can authorise it from this page.`;
+}
+
+export function creditDoesNotCoverMessage(): string {
+  return "The slot is held, but this visit is not fully covered by credit, so it was not confirmed. Authorise it from this page only if payment has been received.";
+}
+
+export function bookVisitButtonLabel(): string {
+  return "Book this visit";
 }

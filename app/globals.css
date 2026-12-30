@@ -152,6 +152,10 @@
   @apply mt-1 h-6 w-6 shrink-0;
 }
 
+fieldset {
+  @apply m-0 border-0 p-0;
+}
+
 .prose-legal h2 {
   @apply mt-8 text-xl;
 }

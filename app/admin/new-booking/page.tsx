@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Flash } from "@/components/ui";
 import {
   adminBookingHref,
+  bookVisitButtonLabel,
   cleanCustomerSearch,
   confirmCreditButtonLabel,
   holdButtonLabel,
@@ -317,23 +318,31 @@ export default async function NewBookingPage({
                         The customer has agreed to the <Link href="/terms">terms and conditions</Link>.
                       </span>
                     </label>
-                    <SubmitButton name="outcome" value="hold">
-                      {holdButtonLabel(money.amountDuePence)}
-                    </SubmitButton>
-                    {money.amountDuePence === 0 ? (
-                      <SubmitButton name="outcome" value="confirm_credit" variant="secondary">
-                        {confirmCreditButtonLabel()}
-                      </SubmitButton>
-                    ) : (
-                      <>
-                        <SubmitButton name="outcome" value="paid_revolut" variant="secondary">
-                          {paidRevolutButtonLabel()}
-                        </SubmitButton>
-                        <SubmitButton name="outcome" value="paid_cash" variant="quiet">
-                          {paidCashButtonLabel()}
-                        </SubmitButton>
-                      </>
-                    )}
+                    <fieldset className="stack">
+                      <legend className="label">What should happen?</legend>
+                      <label className="check">
+                        <input name="outcome" type="radio" value="hold" defaultChecked required />
+                        <span>{holdButtonLabel(money.amountDuePence)}</span>
+                      </label>
+                      {money.amountDuePence === 0 ? (
+                        <label className="check">
+                          <input name="outcome" type="radio" value="confirm_credit" required />
+                          <span>{confirmCreditButtonLabel()}</span>
+                        </label>
+                      ) : (
+                        <>
+                          <label className="check">
+                            <input name="outcome" type="radio" value="paid_revolut" required />
+                            <span>{paidRevolutButtonLabel()}</span>
+                          </label>
+                          <label className="check">
+                            <input name="outcome" type="radio" value="paid_cash" required />
+                            <span>{paidCashButtonLabel()}</span>
+                          </label>
+                        </>
+                      )}
+                    </fieldset>
+                    <SubmitButton>{bookVisitButtonLabel()}</SubmitButton>
                   </form>
                 </section>
               ) : null}

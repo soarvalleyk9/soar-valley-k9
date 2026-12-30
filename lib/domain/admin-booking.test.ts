@@ -14,6 +14,9 @@ import {
   paidRevolutButtonLabel,
   parseDogs,
   parseDuration,
+  bookVisitButtonLabel,
+  canConfirmWithCredit,
+  creditDoesNotCoverMessage,
   parseOutcome,
   paymentMethodForOutcome,
   shouldAuthoriseNow,
@@ -55,6 +58,12 @@ describe("admin booking helpers", () => {
     expect(paymentMethodForOutcome("paid_cash")).toBe("cash");
     expect(paymentMethodForOutcome("paid_revolut")).toBe("revolut");
     expect(paymentMethodForOutcome("confirm_credit")).toBe("revolut");
+    expect(canConfirmWithCredit("confirm_credit", 0)).toBe(true);
+    expect(canConfirmWithCredit("confirm_credit", 700)).toBe(false);
+    expect(canConfirmWithCredit("paid_cash", 700)).toBe(true);
+    expect(canConfirmWithCredit("hold", 700)).toBe(true);
+    expect(creditDoesNotCoverMessage()).toMatch(/not fully covered by credit/);
+    expect(bookVisitButtonLabel()).toBe("Book this visit");
   });
 
   it("builds a phone-friendly booking link that keeps the customer selected", () => {
