@@ -39,6 +39,11 @@ export default async function CustomerPage({
         <p>{profile.mobile}</p>
         <p>Vaccinations: {profile.vaccination_status}</p>
         <p>Credit {formatGbp(balance)}</p>
+        {profile.role === "customer" ? (
+          <a className="btn btn-primary" href={`/admin/new-booking?customer=${profile.id}`}>
+            Book a visit for this customer
+          </a>
+        ) : null}
         <form action={updateCustomerAction} className="stack">
           <input type="hidden" name="user_id" value={profile.id} />
           <label className="check">
